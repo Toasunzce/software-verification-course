@@ -1,0 +1,12 @@
+line-length = 100
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "W", "B", "I", "UP"]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
+
+[lint.per-file-ignores]
+"postman/gen.py" = ["E501"]
+"scripts/run_testcases.py" = ["E501"]

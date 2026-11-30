@@ -3,3 +3,7 @@ data/
 .env
 __pycache__/
 .coverage
+server.log
+postman/big.txt
+data_load/
+server_load.log

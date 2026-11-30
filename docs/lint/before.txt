@@ -1,0 +1,106 @@
+﻿app\api\documents.py:18:66: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\documents.py:25:32: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\documents.py:31:58: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\documents.py:36:60: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\documents.py:41:62: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\documents.py:46:56: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\documents.py:51:61: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\documents.py:53:37: W292 [*] No newline at end of file
+app\api\query.py:20:58: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\query.py:25:48: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\query.py:30:66: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\api\query.py:32:55: W292 [*] No newline at end of file
+app\api\schemas.py:55:17: W292 [*] No newline at end of file
+app\clients\llm.py:37:62: W292 [*] No newline at end of file
+app\core\config.py:23:6: W292 [*] No newline at end of file
+app\core\dependencies.py:2:1: UP035 [*] Import from `collections.abc` instead: `Iterator`
+app\core\dependencies.py:76:39: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:82:39: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:87:32: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:88:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:89:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:95:32: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:96:30: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:97:48: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:98:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:99:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:100:37: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:106:32: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:107:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:108:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:114:32: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:115:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:116:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:117:22: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:118:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:124:32: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:125:26: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:126:22: B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+app\core\dependencies.py:128:44: W292 [*] No newline at end of file
+app\core\exceptions.py:22:9: W292 [*] No newline at end of file
+app\db\database.py:17:30: W292 [*] No newline at end of file
+app\db\models.py:11:7: UP042 Class DocumentStatus inherits from both `str` and `enum.Enum`
+app\db\models.py:29:25: UP017 [*] Use `datetime.UTC` alias
+app\db\models.py:61:75: W292 [*] No newline at end of file
+app\main.py:47:19: W292 [*] No newline at end of file
+app\ml\embedder.py:15:77: W292 [*] No newline at end of file
+app\ml\vector_store.py:53:33: B905 `zip()` without an explicit `strict=` parameter
+app\ml\vector_store.py:68:17: B905 `zip()` without an explicit `strict=` parameter
+app\ml\vector_store.py:73:68: W292 [*] No newline at end of file
+app\repositories\document_repository.py:41:31: W292 [*] No newline at end of file
+app\services\classifier.py:26:69: W292 [*] No newline at end of file
+app\services\document_service.py:44:31: W292 [*] No newline at end of file
+app\services\indexing.py:55:36: W292 [*] No newline at end of file
+app\services\loaders.py:37:39: W292 [*] No newline at end of file
+app\services\qa.py:10:101: E501 Line too long (112 > 100)
+app\services\qa.py:13:101: E501 Line too long (128 > 100)
+app\services\qa.py:14:101: E501 Line too long (219 > 100)
+app\services\qa.py:15:101: E501 Line too long (120 > 100)
+app\services\qa.py:53:92: W292 [*] No newline at end of file
+app\services\search.py:18:20: W292 [*] No newline at end of file
+app\services\summary.py:27:27: W292 [*] No newline at end of file
+loadtest\llm_stub.py:26:53: W292 [*] No newline at end of file
+loadtest\locustfile.py:65:101: E501 Line too long (105 > 100)
+loadtest\locustfile.py:71:43: W292 [*] No newline at end of file
+loadtest\plot.py:51:49: W292 [*] No newline at end of file
+loadtest\stress.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+loadtest\stress.py:3:24: F401 [*] `locustfile.DocMindUser` imported but unused
+loadtest\stress.py:18:20: W292 [*] No newline at end of file
+postman\gen.py:12:101: E501 Line too long (102 > 100)
+postman\gen.py:25:101: E501 Line too long (134 > 100)
+postman\gen.py:26:101: E501 Line too long (129 > 100)
+postman\gen.py:34:101: E501 Line too long (193 > 100)
+postman\gen.py:35:101: E501 Line too long (137 > 100)
+postman\gen.py:36:101: E501 Line too long (184 > 100)
+postman\gen.py:37:101: E501 Line too long (246 > 100)
+postman\gen.py:38:101: E501 Line too long (217 > 100)
+postman\gen.py:39:101: E501 Line too long (182 > 100)
+postman\gen.py:40:101: E501 Line too long (221 > 100)
+postman\gen.py:50:101: E501 Line too long (109 > 100)
+postman\gen.py:62:101: E501 Line too long (105 > 100)
+postman\gen.py:73:101: E501 Line too long (124 > 100)
+postman\gen.py:90:101: E501 Line too long (120 > 100)
+postman\gen.py:94:101: E501 Line too long (102 > 100)
+postman\gen.py:109:59: W292 [*] No newline at end of file
+scripts\run_testcases.py:11:101: E501 Line too long (103 > 100)
+scripts\run_testcases.py:23:37: B008 Do not perform function call `TEXT.encode` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+scripts\run_testcases.py:32:101: E501 Line too long (102 > 100)
+scripts\run_testcases.py:41:101: E501 Line too long (101 > 100)
+scripts\run_testcases.py:85:101: E501 Line too long (112 > 100)
+scripts\run_testcases.py:108:101: E501 Line too long (121 > 100)
+scripts\run_testcases.py:129:101: E501 Line too long (103 > 100)
+scripts\run_testcases.py:137:101: E501 Line too long (120 > 100)
+scripts\run_testcases.py:146:101: E501 Line too long (118 > 100)
+scripts\run_testcases.py:232:5: E731 Do not assign a `lambda` expression, use a `def`
+scripts\run_testcases.py:232:101: E501 Line too long (107 > 100)
+scripts\run_testcases.py:275:11: W292 [*] No newline at end of file
+tests\conftest.py:63:27: W292 [*] No newline at end of file
+tests\test_intergration.py:37:60: W292 [*] No newline at end of file
+tests\test_scenarios.py:10:42: B008 Do not perform function call `TEXT.encode` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+tests\test_scenarios.py:83:94: W292 [*] No newline at end of file
+tests\test_unit.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+tests\test_unit.py:3:101: E501 Line too long (103 > 100)
+tests\test_unit.py:64:101: E501 Line too long (105 > 100)
+tests\test_unit.py:98:38: W292 [*] No newline at end of file
+Found 104 errors.
+[*] 35 fixable with `--fix` (4 unsafe fixes available with `--fix --unsafe-fixes`).

@@ -1,0 +1,866 @@
+{
+  "info": {
+    "name": "DocMind",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8080"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "if (pm.response.code >= 400) {\n  pm.test('error: detail, no internals', () => {\n    pm.expect(pm.response.json()).to.have.property('detail');\n    pm.expect(pm.response.text()).to.not.match(/Traceback|File \"|SELECT |INSERT |sqlalchemy|sqlite|data[\\/\\\\]uploads/i);\n  });\n}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1 positive",
+      "item": [
+        {
+          "name": "UC-1 upload",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "sample.txt"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [201]', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('id', pm.response.json().id);",
+                  "pm.test('document', () => { const j = pm.response.json(); pm.expect(j).to.include.keys('id','filename','status','category','error','chunks_count','created_at'); pm.expect(j.id).to.eql(Number(pm.collectionVariables.get('id'))); pm.expect(j.status).to.eql('uploaded'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UC-2 index",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents/{{id}}/index"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('document', () => { const j = pm.response.json(); pm.expect(j).to.include.keys('id','filename','status','category','error','chunks_count','created_at'); pm.expect(j.id).to.eql(Number(pm.collectionVariables.get('id'))); pm.expect(j.status).to.eql('indexed'); });",
+                  "pm.test('chunks, category', () => { const j = pm.response.json(); pm.expect(j.chunks_count).to.be.above(0); pm.expect(j.category).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UC-7 get",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents/{{id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('document', () => { const j = pm.response.json(); pm.expect(j).to.include.keys('id','filename','status','category','error','chunks_count','created_at'); pm.expect(j.id).to.eql(Number(pm.collectionVariables.get('id'))); pm.expect(j.status).to.eql('indexed'); });",
+                  "pm.test('filename', () => { const j = pm.response.json(); pm.expect(j.filename).to.eql('sample.txt'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UC-7 list",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents?status=indexed"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('list', () => { const j = pm.response.json(); pm.expect(j.map(d => d.id)).to.include(Number(pm.collectionVariables.get('id'))); j.forEach(d => pm.expect(d.status).to.eql('indexed')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UC-3 search",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/search",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"python\", \"top_k\": 3, \"document_id\": {{id}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('hits', () => { const j = pm.response.json(); pm.expect(j).to.not.be.empty; j.forEach(h => { pm.expect(h).to.include.keys('text','document_id','chunk_index','score'); pm.expect(h.document_id).to.eql(Number(pm.collectionVariables.get('id'))); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UC-4 ask",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/ask",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\": \"What is Python?\", \"document_id\": {{id}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('answer', () => { const j = pm.response.json(); pm.expect(j.answer).to.be.a('string').and.not.empty; pm.expect(j.sources).to.not.be.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UC-5 summary",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents/{{id}}/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('summary', () => { const j = pm.response.json(); pm.expect(j.document_id).to.eql(Number(pm.collectionVariables.get('id'))); pm.expect(j.summary).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UC-6 classify",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/classify",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\": \"Python is a programming language\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('category', () => { const j = pm.response.json(); pm.expect(j.category).to.be.a('string').and.not.empty; pm.expect(j.score).to.be.a('number'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 negative",
+      "item": [
+        {
+          "name": "bad format",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "bad.exe"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [415]', () => pm.expect(pm.response.code).to.be.oneOf([415]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "upload without file",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [422]', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "empty file (FR-4)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "empty.txt"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [422]', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "file over 10 MB (FR-5)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "big.txt"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [413]', () => pm.expect(pm.response.code).to.be.oneOf([413]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "empty query",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/search",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [422]', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "top_k=21",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/search",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"x\", \"top_k\": 21}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [422]', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "unknown document_id (FR-14)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/search",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"x\", \"document_id\": 999999}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [404]', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "empty question",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/ask",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\": \"\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [422]', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "empty text",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/classify",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\": \"\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [422]', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "broken JSON",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/search",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": "
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [422]', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "id=abc",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents/abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [422]', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "unknown id",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [404]', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "index twice",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents/{{id}}/index"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [409]', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "unknown route",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/nothing"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [404]', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "wrong method",
+          "request": {
+            "method": "PUT",
+            "url": "{{base}}/documents"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [405]', () => pm.expect(pm.response.code).to.be.oneOf([405]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "upload non UTF-8",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "broken.txt"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [201]', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('broken_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "index error hides paths",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents/{{broken_id}}/index"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('document', () => { const j = pm.response.json(); pm.expect(j).to.include.keys('id','filename','status','category','error','chunks_count','created_at'); pm.expect(j.id).to.eql(Number(pm.collectionVariables.get('broken_id'))); pm.expect(j.status).to.eql('failed'); });",
+                  "pm.test('no server paths', () => { const j = pm.response.json(); pm.expect(j.error).to.not.match(/data[\\/\\\\]|uploads|Traceback/i); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 security",
+      "item": [
+        {
+          "name": "setup: victim document",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "sample.txt"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [201]', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('victim', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "no auth: list",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [401, 403]', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "no auth: direct URL",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents/{{id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [401, 403]', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IDOR: read other id",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents/{{victim}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [401, 403, 404]', () => pm.expect(pm.response.code).to.be.oneOf([401, 403, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IDOR: index other id",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents/{{victim}}/index"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [401, 403, 404]', () => pm.expect(pm.response.code).to.be.oneOf([401, 403, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IDOR: search other id",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/search",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": \"python\", \"document_id\": {{victim}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [401, 403, 404]', () => pm.expect(pm.response.code).to.be.oneOf([401, 403, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IDOR: archive other id",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents/{{victim}}/archive"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [401, 403, 404]', () => pm.expect(pm.response.code).to.be.oneOf([401, 403, 404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IDOR: delete other id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/documents/{{victim}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [401, 403, 404]', () => pm.expect(pm.response.code).to.be.oneOf([401, 403, 404]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 finish",
+      "item": [
+        {
+          "name": "UC-8 archive",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/documents/{{id}}/archive"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('document', () => { const j = pm.response.json(); pm.expect(j).to.include.keys('id','filename','status','category','error','chunks_count','created_at'); pm.expect(j.id).to.eql(Number(pm.collectionVariables.get('id'))); pm.expect(j.status).to.eql('archived'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "summary of archived",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents/{{id}}/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [409]', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UC-9 delete",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/documents/{{id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [204]', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "get deleted",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/documents/{{id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [404]', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cleanup",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/documents/{{broken_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('code [204]', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

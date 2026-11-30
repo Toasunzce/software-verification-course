@@ -17,3 +17,6 @@ httpx
 pytest
 pytest-cov
 respx
+locust
+pandas
+matplotlib

@@ -6,8 +6,8 @@ from tests.conftest import GROQ_URL
 
 TEXT = "python is a programming language used for software"
 
-
-def upload(client, name="a.txt", content=TEXT.encode()):
+CONTENT = TEXT.encode()
+def upload(client, name="a.txt", content=CONTENT):
     return client.post("/documents", files={"file": (name, content)})
 
 
@@ -80,4 +80,6 @@ def test_upload_empty_file_returns_422(client):
 
 @pytest.mark.xfail(strict=True, reason="ISSUE-2: несуществующий document_id даёт 200")
 def test_search_unknown_document_returns_404(client):
-    assert client.post("/search", json={"query": "x", "document_id": 999}).status_code == 404
+    assert client.post(
+        "/search", json={"query": "x", "document_id": 999}
+    ).status_code == 404

@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     top_k: int = 4
 
     groq_api_key: str = ""
-    groq_model: str = "llama-3.1-8b-instant"
+    groq_model: str = "qwen/qwen3.8-27b"
     groq_url: str = "https://api.groq.com/openai/v1/chat/completions"
 
     categories: list[str] = [

@@ -1,7 +1,12 @@
 import pytest
 
-from app.core.exceptions import DocumentNotReadyError, InvalidTransitionError, UnsupportedFileTypeError
-from app.db.models import DocumentRecord, DocumentStatus as S
+from app.core.exceptions import (
+    DocumentNotReadyError,
+    InvalidTransitionError,
+    UnsupportedFileTypeError,
+)
+from app.db.models import DocumentRecord
+from app.db.models import DocumentStatus as S
 from app.services.document_service import DocumentService
 from app.services.indexing import IndexingService
 from app.services.qa import NO_ANSWER, QAService
@@ -61,7 +66,9 @@ def test_index_empty_document_marks_failed(mocker):
     repo.get.return_value = make_doc()
     repo.save.side_effect = lambda d: d
     splitter.split_documents.return_value = []
-    service = IndexingService(repo, mocker.Mock(), splitter, mocker.Mock(), mocker.Mock(), mocker.Mock())
+    service = IndexingService(
+        repo, mocker.Mock(), splitter, mocker.Mock(), mocker.Mock(), mocker.Mock()
+    )
 
     doc = service.index(1)
 

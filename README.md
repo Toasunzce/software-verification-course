@@ -68,3 +68,87 @@ uvicorn app.main:app --reload --port 8080
 ```
 
 Swagger UI: http://127.0.0.1:8080/docs
+
+
+
+
+
+## Тестирование API (Postman / Newman)
+
+Нужны Node.js и `GROQ_API_KEY` в `.env`.
+
+Терминал 1:
+
+```bash
+uvicorn app.main:app --port 8080 > server.log 2>&1
+```
+
+Терминал 2:
+
+```bash
+npm install -g newman newman-reporter-htmlextra
+cd postman
+python gen.py
+newman run collection.json -r "cli,htmlextra" --reporter-htmlextra-export report.html
+```
+
+Результаты: [docs/api_testing.md](docs/api_testing.md).
+
+
+## Нагрузочное тестирование 
+
+```bash
+pip install locust pandas matplotlib
+mkdir loadtest\results
+```
+
+Терминал 1:
+
+```bash
+python loadtest/llm_stub.py
+```
+
+Терминал 2:
+
+```bash
+$env:GROQ_URL="http://127.0.0.1:9000"
+$env:GROQ_API_KEY="stub"
+$env:DATABASE_URL="sqlite:///./data_load/load.db"
+$env:CHROMA_PATH="./data_load/chroma"
+$env:UPLOAD_DIR="./data_load/uploads"
+uvicorn app.main:app --port 8080 --no-access-log *> server_load.log
+```
+
+Терминал 3:
+
+```bash
+locust -f loadtest/locustfile.py --headless -u 1 -r 1 -t 5m -H http://127.0.0.1:8080 --csv loadtest/results/base --html loadtest/results/base.html
+
+locust -f loadtest/locustfile.py --headless -u 10 -r 1 -t 10m -H http://127.0.0.1:8080 --csv loadtest/results/load --html loadtest/results/load.html
+
+locust -f loadtest/stress.py --headless -H http://127.0.0.1:8080 --csv loadtest/results/stress --html loadtest/results/stress.html
+
+python loadtest/plot.py
+```
+
+аналогично:
+
+Терминал 1:
+
+```bash
+$env:DATABASE_URL="sqlite:///./data_load/load.db"
+$env:CHROMA_PATH="./data_load/chroma"
+$env:UPLOAD_DIR="./data_load/uploads"
+uvicorn app.main:app --port 8080 --no-access-log *> server_groq.log
+```
+
+Терминал 2:
+
+```bash
+locust -f loadtest/locustfile.py --headless -u 3 -r 1 -t 3m -H http://127.0.0.1:8080 --csv loadtest/results/groq --html loadtest/results/groq.html
+```
+
+
+## linter ruff
+
+ruff check . --select E,F,W,B,I,UP --line-length 100 --output-format concise | Out-File -Encoding utf8 docs\lint\before.txt

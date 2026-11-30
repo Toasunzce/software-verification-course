@@ -51,21 +51,21 @@ class ChromaVectorStore:
         )
         hits = []
         for text, meta, dist in zip(
-            result["documents"][0], result["metadatas"][0], result["distances"][0]
+            result["documents"][0], result["metadatas"][0], result["distances"][0], strict=True
         ):
             hits.append(
                 SearchHit(
                     text=text,
                     document_id=meta["document_id"],
                     chunk_index=meta["chunk_index"],
-                    score=1 - dist,  # косинусное расстояние -> сходство
+                    score=1 - dist,
                 )
             )
         return hits
 
     def get_chunks(self, document_id):
         result = self._collection.get(where={"document_id": document_id})
-        pairs = zip(result["metadatas"], result["documents"])
+        pairs = zip(result["metadatas"], result["documents"], strict=True)
         ordered = sorted(pairs, key=lambda p: p[0]["chunk_index"])
         return [text for _, text in ordered]
 

@@ -1,0 +1,15 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/classify,"ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None)",1,2026-11-28T19:35:02Z,2026-11-28T19:35:02Z
+GET,/documents,"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",137,2026-11-28T19:35:54Z,2026-11-28T19:39:50Z
+GET,/documents/{id}/summary,"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",49,2026-11-28T19:35:54Z,2026-11-28T19:37:50Z
+POST,upload,"ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None)",1,2026-11-28T19:35:24Z,2026-11-28T19:35:24Z
+POST,upload,"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",52,2026-11-28T19:35:52Z,2026-11-28T19:39:41Z
+POST,/ask,"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",95,2026-11-28T19:35:51Z,2026-11-28T19:39:51Z
+GET,/documents/{id},"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",87,2026-11-28T19:35:54Z,2026-11-28T19:39:51Z
+POST,/search,"ConnectionResetError(10054, 'Удаленный хост принудительно разорвал существующее подключение', None, 10054, None)",1,2026-11-28T19:33:27Z,2026-11-28T19:33:27Z
+POST,index,"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",9,2026-11-28T19:35:51Z,2026-11-28T19:35:56Z
+POST,/classify,"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",30,2026-11-28T19:35:55Z,2026-11-28T19:39:55Z
+POST,/ask,HTTPError('500 Server Error: Internal Server Error for url: /ask'),2,2026-11-28T19:35:08Z,2026-11-28T19:35:12Z
+POST,archive,"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",11,2026-11-28T19:35:55Z,2026-11-28T19:36:26Z
+POST,/search,"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",263,2026-11-28T19:35:52Z,2026-11-28T19:39:55Z
+DELETE,delete,"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='127.0.0.1', port=8080): Read timed out. (read timeout=30)""))",12,2026-11-28T19:35:55Z,2026-11-28T19:36:55Z

@@ -11,7 +11,7 @@ CASES, CREATED = [], []
 CATEGORIES = {"technology", "finance", "medicine", "law", "science", "education", "sports", "business"}
 TEXT = "python is a programming language used for software and technology " * 3
 LONG = "\n\n".join(f"Paragraph {i}: " + f"topic{i} data " * 25 for i in range(8))
-
+CONTENT = TEXT.encode()
 
 def tc(tc_id, fr, title):
     def wrap(fn):
@@ -20,7 +20,7 @@ def tc(tc_id, fr, title):
     return wrap
 
 
-def upload(c, name="a.txt", content=TEXT.encode()):
+def upload(c, name="a.txt", content=CONTENT):
     r = c.post("/documents", files={"file": (name, content)})
     if r.status_code == 201:
         CREATED.append(r.json()["id"])
